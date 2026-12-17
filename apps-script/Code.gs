@@ -101,6 +101,8 @@ function handle_(b) {
     let result = null;
     if (action === 'saveBill') result = saveBill_(b.bill);
     else if (action === 'cancelBill') result = cancelBill_(String(b.no));
+    else if (action === 'deleteBill') result = deleteBill_(String(b.no));
+    else if (action === 'deleteAllBills') result = deleteAllBills_();
     else if (action === 'saveProduct') result = saveProduct_(b.product);
     else if (action === 'deleteProduct') result = deleteProduct_(String(b.id));
     else if (action === 'saveShop') result = saveShop_(b.shop);
@@ -202,6 +204,34 @@ function cancelBill_(no) {
   });
   sheet_('Invoices').getRange(v._row, SHEETS.Invoices.indexOf('status') + 1).setValue('Cancelled');
   return { no: no };
+}
+
+/** Delete a bill for ever. If it was not cancelled, its items go back into stock first. */
+function deleteBill_(no) {
+  const v = rows_('Invoices').filter(function (r) { return String(r.no) === no; })[0];
+  if (!v) return { no: no };
+  if (String(v.status) !== 'Cancelled') restock_(v);
+  sheet_('Invoices').deleteRow(v._row);
+  return { no: no };
+}
+
+/** Delete every bill (for clearing demo bills). Items of bills that were not cancelled go back into stock. */
+function deleteAllBills_() {
+  const list = rows_('Invoices');
+  list.forEach(function (v) { if (String(v.status) !== 'Cancelled') restock_(v); });
+  const sh = sheet_('Invoices');
+  if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
+  return { deleted: list.length };
+}
+
+function restock_(v) {
+  let items = [];
+  try { items = JSON.parse(v.items || '[]'); } catch (e) {}
+  const prods = rows_('Products'), ps = sheet_('Products');
+  items.forEach(function (it) {
+    const p = prods.filter(function (x) { return String(x.id) === String(it.id); })[0];
+    if (p) { p.stock = Number(p.stock) + Number(it.qty); ps.getRange(p._row, 3).setValue(p.stock); }
+  });
 }
 
 function saveProduct_(p) {
