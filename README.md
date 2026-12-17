@@ -8,7 +8,7 @@ This is the billing tool for **ari's Lifestyle**. The shop uses it every day to 
 ## What the tool does
 
 - **Make a bill.** Tap a product to add it. Each item starts at the retail price. During bargaining you can type a new price or tap "Lowest". A red note shows when the price goes below the lowest price or below the buying price.
-- **Send the bill.** After you save a bill, one button opens WhatsApp with the full bill typed in the chat with the customer's number. You can also download the bill as a PDF. On Android phones, "Share PDF" sends the PDF file straight into WhatsApp.
+- **Send the bill.** After you save a bill, one button opens WhatsApp with the full bill typed in the chat with the customer's number. You can also download the bill as a designed PNG image. On Android phones, "Share bill image" sends the image straight into WhatsApp. Every bill image carries a thank-you message for the customer, which you can change in the Shop details tab.
 - **Keep stock correct.** When you save a bill, the stock goes down in the sheet. When you cancel a bill, the items go back into stock, and the bill stays in the sheet marked as "Cancelled".
 - **See the money.** The top of the page shows today's sales, today's profit, and how much of the money invested has come back.
 - **Many devices at once.** The Google Sheet gives every bill its number, so two phones can never make the same bill number. Each device checks the sheet for new data every 30 seconds.

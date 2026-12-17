@@ -37,7 +37,8 @@ const START_SHOP = {
   name: "ari's Lifestyle", addr: '', phone: '+91 9461154970', email: 'thearislifestyle@gmail.com',
   web: 'thearislifestyle.com', insta: 'thearislifestyle', gstin: '', prefix: 'INV-',
   invest: '41770', gstOn: 'false', gstRate: '5',
-  foot: 'Thank you for shopping with us. Goods once sold will not be taken back.'
+  foot: 'Goods once sold will not be taken back.',
+  thanks: 'Thank you for choosing us. Every piece here is picked with love, and we hope yours brings a little extra joy to your everyday. Come back soon, something beautiful will be waiting for you.'
 };
 
 /* ---------- one-time setup ---------- */
