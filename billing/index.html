@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ari's Lifestyle billing</title>
-<meta name="claude:search" content="A billing and invoice tool for ari's Lifestyle, a small bag and lifestyle shop. Tap products to build a bill, change the selling price within the lowest and retail price, then save the bill, download it as a PDF or send it on WhatsApp. It also keeps a list of past bills, live stock counts and daily sales and profit. Deep brown header with the knot logo, blush and cream colours and white invoice paper, like a simple point-of-sale app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -39,7 +38,7 @@ header{background:var(--g);color:#fff}
 .bar{height:8px;background:rgba(255,255,255,.18);border-radius:9px;margin-top:8px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--lime);width:0}
 nav{display:flex;gap:4px;margin-top:6px;overflow-x:auto}
-nav a{color:#fff;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:600;white-space:nowrap;opacity:.8}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:600;white-space:nowrap;opacity:.8}
 nav a.on{background:var(--bg);color:var(--g2);opacity:1}
 @media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -83,6 +82,7 @@ main{padding:20px 0 110px}
 .empty{background:var(--soft);border-radius:14px;padding:20px;color:var(--mute)}
 </style>
 <main class="wrap">
+<div id="connBar" hidden class="cbar" style="background:var(--soft);border-radius:14px;padding:14px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span>This device is not connected to the shop’s Google Sheet yet, so nothing can be saved.</span><a href="#shop" style="color:var(--g2);font-weight:600">Connect now</a></div>
 
 <section class="view" id="v-bill">
  <div class="billgrid">
@@ -126,7 +126,7 @@ main{padding:20px 0 110px}
 .msg{font-size:14px;margin-top:10px;min-height:20px;color:#45210a;font-weight:600}
 .msg.bad{color:#b3261e}
 .fab{position:fixed;left:12px;right:12px;bottom:12px;display:none;background:var(--g);color:#fff;border-radius:14px;padding:12px 16px;justify-content:space-between;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:5}
-@media(max-width:900px){.fab.show{display:flex}}
+@media(max-width:900px){.fab.show{display:flex}.fab.show.away{display:none}}
 .fab button{background:var(--lime);color:var(--g)}
 </style>
   <div class="paper" id="paper">
@@ -210,8 +210,8 @@ main{padding:20px 0 110px}
    <tbody id="ptb"></tbody>
   </table>
  </div>
- <div class="acts"><button class="pri" id="addP">Add a product</button><button class="sec" id="seedP" hidden>Load the 14 products from the sheet</button></div>
- <p style="color:var(--mute);font-size:13px">Starting stock and prices are taken from the handwritten “Goods in” and “Stock retail price” sheets. Please check them once.</p>
+ <div class="acts"><button class="pri" id="addP">Add a product</button></div>
+ <p style="color:var(--mute);font-size:13px">Edits here save straight to the Products tab of the Google Sheet. You can also edit that tab directly.</p>
 </section>
 
 <style>
@@ -220,8 +220,16 @@ main{padding:20px 0 110px}
 .form .full{grid-column:1/-1}
 @media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}}
 .tog{display:flex;gap:10px;align-items:center}.tog input{width:22px;min-height:22px}
+.cbar[hidden]{display:none!important}
 </style>
 <section class="view" id="v-shop">
+ <div class="ph"><h2>Connect this device</h2><small>Do this once on each phone or computer.</small></div>
+ <form class="form" id="connForm" style="margin-bottom:28px">
+  <div class="full"><label for="cUrl">Google Sheet web app link</label><input id="cUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></div>
+  <div><label for="cKey">Shop key</label><input id="cKey" type="password" inputmode="numeric" autocomplete="off" placeholder="6-digit key"></div>
+  <div class="acts" style="margin-top:22px"><button class="pri" type="submit">Connect</button><button class="ghost" type="button" id="disconnect">Disconnect</button></div>
+  <div class="full msg" id="cMsg"></div>
+ </form>
  <div class="ph"><h2>Shop details</h2><small>These print on every bill.</small></div>
  <form class="form" id="shopForm">
   <div class="full"><label for="sName">Shop name</label><input id="sName" placeholder="Shop name"></div>
@@ -266,9 +274,10 @@ const DEF=[
 ].map(([id,name,stock,cost,low,mrp],i)=>({id,name,stock,cost,low,mrp,order:i+1}));
 const LOGO_W="data:image/png;base64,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";
 const DSHOP={name:"ari's Lifestyle",addr:"",phone:"+91 9461154970",email:"thearislifestyle@gmail.com",web:"thearislifestyle.com",insta:"thearislifestyle",gstin:"",prefix:"INV-",invest:41770,gstOn:false,gstRate:5,foot:"Thank you for shopping with us. Goods once sold will not be taken back."};
-const LSK="bagbill-v1";
-const S={products:[],invoices:[],shop:{...DSHOP},cart:[],cust:"",phone:"",disc:"",pay:"Cash",q:"",bq:"",bf:"today",open:null,mode:"wait",pEmpty:false};
-let db=null,dl=null,dlTried=false;
+/* Paste the Apps Script Web app URL here once, so every device gets it. */
+const API_URL="";
+const S={products:[],invoices:[],shop:{...DSHOP},cart:[],cust:"",phone:"",disc:"",pay:"Cash",q:"",bq:"",bf:"today",open:null,mode:"wait",at:0};
+const CFG={url:API_URL,key:""};try{CFG.url=localStorage.getItem("aris-api")||API_URL;CFG.key=localStorage.getItem("aris-key")||""}catch(e){}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>{const n=parseFloat(String(v).replace(/[^\d.]/g,""));return isFinite(n)?n:0};
@@ -283,28 +292,36 @@ const w2=n=>n<20?W1[n]:W10[Math.floor(n/10)]+(n%10?" "+W1[n%10]:"");
 const w3=n=>(n>=100?W1[Math.floor(n/100)]+" Hundred"+(n%100?" ":""):"")+(n%100?w2(n%100):"");
 function words(n){n=Math.round(n);if(!n)return"Zero";let s="";const c=Math.floor(n/1e7);n%=1e7;const l=Math.floor(n/1e5);n%=1e5;const t=Math.floor(n/1e3);n%=1e3;if(c)s+=w3(c)+" Crore ";if(l)s+=w2(l)+" Lakh ";if(t)s+=w2(t)+" Thousand ";if(n)s+=w3(n);return s.trim()}
 
-/* ---------- storage ---------- */
-function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LSK)||"null");if(d){S.products=d.products||[];S.invoices=d.invoices||[];S.shop={...DSHOP,...(d.shop||{})};return}}catch(e){}S.products=DEF.map(p=>({...p}))}
-function saveLocal(){if(S.mode!=="local")return;try{localStorage.setItem(LSK,JSON.stringify({products:S.products,invoices:S.invoices,shop:S.shop}))}catch(e){}}
-function applyLocal(path,obj){const [c,id]=path.split("/");
- if(c==="products"){const i=S.products.findIndex(p=>p.id===id);if(obj===null){if(i>=0)S.products.splice(i,1)}else if(i>=0)S.products[i]={...obj,id};else S.products.push({...obj,id})}
- if(c==="invoices"){const i=S.invoices.findIndex(p=>p.no===id);if(obj===null){if(i>=0)S.invoices.splice(i,1)}else if(i>=0)S.invoices[i]=obj;else S.invoices.push(obj)}
- if(c==="settings")S.shop={...DSHOP,...obj};}
-async function put(path,obj){applyLocal(path,obj);
- if(S.mode==="db"){const{id,...rest}=obj;await db.doc(path).set(rest)}else saveLocal()}
-async function del(path){applyLocal(path,null);if(S.mode==="db")await db.doc(path).delete();else saveLocal()}
-function setSync(){$("sync").textContent=S.mode==="db"?"Saved online":S.mode==="local"?"Saved on this device only":"Connecting…"}
-
+/* ---------- storage: Google Sheet through Apps Script ---------- */
+const CACHE="aris-cache-v1",DRAFT="aris-draft-v1";
+const shopParse=o=>{const s={...DSHOP,...o};s.invest=num(s.invest);s.gstRate=num(s.gstRate);s.gstOn=s.gstOn===true||s.gstOn==="true";return s};
+function setAll(d){if(!d)return;S.products=(d.products||[]).map(p=>({...p}));S.invoices=d.invoices||[];S.shop=shopParse(d.shop||{});S.at=d.at||Date.now();try{localStorage.setItem(CACHE,JSON.stringify(d))}catch(e){}}
+function loadCache(){try{const d=JSON.parse(localStorage.getItem(CACHE)||"null");if(d){setAll(d);return true}}catch(e){}return false}
+let busy=0;
+async function api(action,extra){if(!CFG.url||!CFG.key){S.mode="setup";throw{code:"setup"}}
+ busy++;setSync();
+ try{let r;try{r=await fetch(CFG.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:CFG.key,action,...(extra||{})})})}catch(e){S.mode="offline";throw{code:"offline"}}
+  let j;try{j=await r.json()}catch(e){S.mode="offline";throw{code:"offline"}}
+  if(j.data)setAll(j.data);
+  if(!j.ok){if(j.error==="wrong_key"){S.mode="key";throw{code:"wrong_key"}}S.mode="online";throw{code:"server",message:j.error}}
+  S.mode="online";return j.result}
+ finally{busy--;setSync()}}
+const errText=e=>e&&e.code==="offline"?"No internet or the Google Sheet did not answer. Nothing was saved. Please try again.":e&&e.code==="setup"?"This device is not connected to the Google Sheet yet. Open Shop details to connect.":e&&e.code==="wrong_key"?"The shop key is wrong. Open Shop details and enter it again.":(e&&e.message)||"Could not save. Please try again.";
+async function refresh(){try{await api("all")}catch(e){}renderAll()}
+function setSync(){const t=S.at?new Date(S.at).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}):"";
+ $("sync").textContent=busy?"Saving…":S.mode==="online"?"Google Sheet · updated "+t:S.mode==="offline"?"Offline · showing data from "+(t||"earlier"):S.mode==="setup"?"Not connected":S.mode==="key"?"Wrong shop key":"Connecting…";
+ $("connBar").hidden=!(S.mode==="setup"||S.mode==="key")}
 /* ---------- money ---------- */
 function calc(items,disc){const sub=items.reduce((a,l)=>a+l.qty*l.price,0);const d=Math.min(num(disc),sub);const taxable=sub-d;const rate=S.shop.gstOn?num(S.shop.gstRate):0;const gst=Math.round(taxable*rate)/100;const total=Math.round(taxable+gst);const cost=items.reduce((a,l)=>a+l.qty*l.cost,0);return{sub,disc:d,taxable,rate,gst,total,profit:taxable-cost}}
 function nextNo(){const pre=S.shop.prefix||"INV-";let m=0;for(const v of S.invoices){const k=parseInt(String(v.no).replace(/\D/g,""),10);if(k>m)m=k}return pre+String(m+1).padStart(4,"0")}
 const prod=id=>S.products.find(p=>p.id===id);
 
 /* ---------- header ---------- */
-function renderStats(){const t=today();const tb=S.invoices.filter(v=>v.date===t);
+const live=()=>S.invoices.filter(v=>v.status!=="Cancelled");
+function renderStats(){const t=today();const tb=live().filter(v=>v.date===t);
  $("stSales").textContent=inr(tb.reduce((a,v)=>a+v.total,0));$("stBills").textContent=tb.length;
  $("stProfit").textContent=inr(tb.reduce((a,v)=>a+(v.profit||0),0));
- const all=S.invoices.reduce((a,v)=>a+(v.taxable??v.total),0),inv=num(S.shop.invest)||1,pc=Math.min(100,all/inv*100);
+ const all=live().reduce((a,v)=>a+(v.taxable??v.total),0),inv=num(S.shop.invest)||1,pc=Math.min(100,all/inv*100);
  $("stBack").textContent=Math.floor(pc)+"%";$("stBackL").textContent=inr(all)+" back of "+inr(num(S.shop.invest))+" invested";$("stBar").style.width=pc+"%";
  const nm=S.shop.name||"ari’s Lifestyle";$("shopTitle").textContent=nm;document.title=nm+" billing"}
 
@@ -341,19 +358,17 @@ function renderTot(){const t=calc(S.cart,S.disc);
  const n=S.cart.reduce((a,l)=>a+l.qty,0);$("fabT").textContent=n?`${n} item${n>1?"s":""} · ${inr(t.total)}`:"";$("fab").classList.toggle("show",n>0)}
 let ft;function flash(t,bad){$("msg").textContent=t;$("msg").className="msg"+(bad?" bad":"");clearTimeout(ft);ft=setTimeout(()=>{$("msg").textContent=""},6000)}
 
-async function saveBill(){if(S.mode==="wait")return flash("Still connecting. Please try again in a few seconds.",true);
- if(!S.cart.length)return flash("Add at least one product.",true);
+async function saveBill(){if(!S.cart.length)return flash("Add at least one product.",true);
  for(const l of S.cart){const p=prod(l.id);if(!p)return flash(l.name+" is no longer in the product list.",true);if(l.qty>p.stock)return flash("Only "+p.stock+" of "+p.name+" in stock. Change the quantity or the stock.",true);if(l.qty<1||l.price<=0)return flash("Check quantity and price for "+l.name+".",true)}
  const t=calc(S.cart,S.disc),now=new Date();
- const inv={no:nextNo(),date:dstr(now),ts:now.getTime(),cust:S.cust.trim(),phone:S.phone.trim(),pay:S.pay,items:S.cart.map(l=>({id:l.id,name:l.name,qty:l.qty,price:l.price,cost:l.cost,low:l.low,mrp:l.mrp})),...t,shop:{...S.shop}};
- $("saveBtn").disabled=true;
- try{await put("invoices/"+inv.no,inv);
-  for(const l of S.cart){const p=prod(l.id);await put("products/"+p.id,{...p,stock:p.stock-l.qty})}
-  S.cart=[];S.cust="";S.phone="";S.disc="";S.pay="Cash";syncFields();S.open=inv.no;renderAll();snap();
-  showSaved(inv)}catch(e){flash("Could not save. Check your internet and try again.",true)}
- $("saveBtn").disabled=false}
-function showSaved(inv){clearTimeout(ft);$("msg").className="msg";$("msg").innerHTML=`<div>Saved ${esc(inv.no)} for ${inr(inv.total)}.</div><div class="acts" style="margin-top:8px"><a href="${esc(waLink(inv))}" target="_blank" rel="noopener">${inv.phone?"Send to "+esc(inv.phone)+" on WhatsApp":"Send on WhatsApp"}</a><button class="sec" data-pdf="${esc(inv.no)}">Download PDF</button></div>`}
-$("msg").addEventListener("click",e=>{const b=e.target.closest("button[data-pdf]");if(b)downloadPdf(b.dataset.pdf,b)});
+ const bill={date:dstr(now),ts:now.getTime(),cust:S.cust.trim(),phone:S.phone.trim(),pay:S.pay,items:S.cart.map(l=>({id:l.id,name:l.name,qty:l.qty,price:l.price,cost:l.cost,low:l.low,mrp:l.mrp})),...t};
+ $("saveBtn").disabled=true;$("saveBtn").textContent="Saving…";
+ try{const r=await api("saveBill",{bill});
+  S.cart=[];S.cust="";S.phone="";S.disc="";S.pay="Cash";syncFields();S.open=r.no;snap();renderAll();
+  const inv=S.invoices.find(v=>v.no===r.no)||{...bill,no:r.no,shop:S.shop};showSaved(inv)}catch(e){renderAll();flash(errText(e),true)}
+ $("saveBtn").disabled=false;$("saveBtn").textContent="Save bill"}
+function showSaved(inv){clearTimeout(ft);$("msg").className="msg";$("msg").innerHTML=`<div>Saved ${esc(inv.no)} for ${inr(inv.total)}.</div><div class="acts" style="margin-top:8px"><a href="${esc(waLink(inv))}" target="_blank" rel="noopener">${inv.phone?"Send to "+esc(inv.phone)+" on WhatsApp":"Send on WhatsApp"}</a><button class="sec" data-pdf="${esc(inv.no)}">Download PDF</button>${canShare?`<button class="sec" data-share="${esc(inv.no)}">Share PDF</button>`:""}</div>`}
+$("msg").addEventListener("click",e=>{const b=e.target.closest("button[data-pdf],button[data-share]");if(!b)return;if(b.dataset.pdf)downloadPdf(b.dataset.pdf,b);else sharePdf(b.dataset.share)});
 
 /* ---------- invoice text, whatsapp, pdf ---------- */
 function billText(v){const s=v.shop||S.shop;let t=`*${s.name||"Bill"}*\n${s.addr?s.addr+"\n":""}Bill no: ${v.no}\nDate: ${nice(v.ts)}\n${v.cust?"Customer: "+v.cust+"\n":""}\n`;
@@ -375,34 +390,34 @@ function makePdf(v){const{jsPDF}=window.jspdf;const d=new jsPDF({unit:"mm",forma
  d.setDrawColor(69,33,10);d.setLineWidth(.6);d.line(W-52,y-3,W-M,y-3);y+=3;d.setFontSize(13);d.setTextColor(69,33,10);row("Total",rs(v.total),true);
  d.setTextColor(122,98,82);d.setFontSize(8.5);d.setFont("helvetica","normal");d.text(d.splitTextToSize("Rupees "+words(v.total)+" only",W-2*M),M,y+2);y+=10;d.text("Paid by: "+v.pay,M,y);
  d.setFontSize(8);d.text(d.splitTextToSize(s.foot||"Thank you",W-2*M),M,190);d.setDrawColor(236,220,208);d.line(M,194,W-M,194);d.text([s.web,s.insta?"Instagram @"+s.insta:"",s.phone].filter(Boolean).join("    "),W/2,199,{align:"center"});return d.output("blob")}
-async function getDl(){if(!dlTried){dlTried=true;try{dl=await window.claude?.use?.("downloads")}catch(e){dl=null}}return dl}
-async function downloadPdf(no,btn){const v=S.invoices.find(x=>x.no===no);if(!v)return;if(!window.jspdf){return alertIn("The PDF maker did not load. Check your internet and reload the page.")}
- const d=await getDl();if(!d){return alertIn("Download is not possible in this view. Use “Copy bill text” or WhatsApp instead.")}
- try{await d.save({filename:v.no+".pdf",data:makePdf(v)});btn&&(btn.textContent="PDF saved")}catch(e){if(e&&e.code==="declined")return;alertIn(e&&e.code==="host_unavailable"?"This app cannot save files. Open this page in a browser to download the PDF.":"Could not save the PDF. Please try again.")}}
-
+function saveFile(name,blob){const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+const canShare=(()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(["x"],"x.pdf",{type:"application/pdf"})]}))}catch(e){return false}})();
+async function downloadPdf(no,btn){const v=S.invoices.find(x=>x.no===no);if(!v)return;if(!window.jspdf)return alertIn("The PDF maker did not load. Check your internet and reload the page.");
+ saveFile(v.no+".pdf",makePdf(v));btn&&(btn.textContent="PDF downloaded")}
+async function sharePdf(no){const v=S.invoices.find(x=>x.no===no);if(!v||!window.jspdf)return;const f=new File([makePdf(v)],v.no+".pdf",{type:"application/pdf"});
+ try{await navigator.share({files:[f],title:v.no,text:"Bill "+v.no+" from "+(S.shop.name||"our shop")})}catch(e){}}
 /* ---------- bills list ---------- */
 function inRange(v){const t=new Date();if(S.bf==="today")return v.date===today();if(S.bf==="week")return v.ts>=t.getTime()-7*864e5;if(S.bf==="month"){return v.date.slice(0,7)===today().slice(0,7)}return true}
-function renderBills(){const q=S.bq.trim().toLowerCase();const list=S.invoices.filter(inRange).filter(v=>!q||[v.no,v.cust,v.phone].join(" ").toLowerCase().includes(q)).sort((a,b)=>b.ts-a.ts);
+function renderBills(){const q=S.bq.trim().toLowerCase();const ok=v=>v.status!=="Cancelled";const list=S.invoices.filter(inRange).filter(v=>!q||[v.no,v.cust,v.phone].join(" ").toLowerCase().includes(q)).sort((a,b)=>b.ts-a.ts);
  $("bCount").textContent=S.invoices.length+" bills in total";
- const sum=list.reduce((a,v)=>a+v.total,0),pr=list.reduce((a,v)=>a+(v.profit||0),0),items=list.reduce((a,v)=>a+v.items.reduce((x,l)=>x+l.qty,0),0);
- $("bSum").innerHTML=`<span>Bills <b>${list.length}</b></span><span>Pieces sold <b>${items}</b></span><span>Sales <b class="money">${inr(sum)}</b></span><span>Profit <b class="money">${inr(pr)}</b></span>`;
- $("blist").innerHTML=list.map(v=>`<button class="brow" data-no="${esc(v.no)}"><b>${esc(v.cust||"Walk-in customer")}</b><span class="m money">${inr(v.total)}</span><small>${esc(v.no)} · ${nice(v.ts)}</small><small class="r">${esc(v.pay)} · ${v.items.reduce((x,l)=>x+l.qty,0)} pcs</small></button>`).join("")||`<div class="empty">No bills here yet.</div>`;
+ const L=list.filter(ok),sum=L.reduce((a,v)=>a+v.total,0),pr=L.reduce((a,v)=>a+(v.profit||0),0),items=L.reduce((a,v)=>a+v.items.reduce((x,l)=>x+l.qty,0),0);
+ $("bSum").innerHTML=`<span>Bills <b>${L.length}</b></span><span>Pieces sold <b>${items}</b></span><span>Sales <b class="money">${inr(sum)}</b></span><span>Profit <b class="money">${inr(pr)}</b></span>`;
+ $("blist").innerHTML=list.map(v=>`<button class="brow" data-no="${esc(v.no)}" ${ok(v)?"":'style="opacity:.55"'}><b>${esc(v.cust||"Walk-in customer")}${ok(v)?"":" · Cancelled"}</b><span class="m money" ${ok(v)?"":'style="text-decoration:line-through"'}>${inr(v.total)}</span><small>${esc(v.no)} · ${nice(v.ts)}</small><small class="r">${esc(v.pay)} · ${v.items.reduce((x,l)=>x+l.qty,0)} pcs</small></button>`).join("")||`<div class="empty">No bills here yet.</div>`;
  const v=S.invoices.find(x=>x.no===S.open);
- $("bDetail").innerHTML=v?`<div class="detail"><div class="ph"><h2>${esc(v.no)}</h2><small>${nice(v.ts)}</small></div>
+ $("bDetail").innerHTML=v?`<div class="detail"><div class="ph"><h2>${esc(v.no)}${ok(v)?"":" · Cancelled"}</h2><small>${nice(v.ts)}</small></div>
   <p style="margin:0 0 8px">${esc(v.cust||"Walk-in customer")} ${v.phone?"· "+esc(v.phone):""} · Paid by ${esc(v.pay)}</p>
   <div class="scroll"><table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead><tbody>${v.items.map(l=>`<tr><td>${esc(l.name)}</td><td class="r">${l.qty}</td><td class="r money">${inr(l.price)}</td><td class="r money">${inr(l.qty*l.price)}</td></tr>`).join("")}
   ${v.disc?`<tr><td colspan="3">Discount</td><td class="r money">− ${inr(v.disc)}</td></tr>`:""}${v.rate?`<tr><td colspan="3">GST ${v.rate}%</td><td class="r money">${inr(v.gst)}</td></tr>`:""}
   <tr><td colspan="3"><b>Total</b></td><td class="r money"><b>${inr(v.total)}</b></td></tr></tbody></table></div>
   <p style="font-size:14px;color:var(--mute)">Profit on this bill: <b class="money">${inr(v.profit||0)}</b></p>
-  <div class="acts"><button class="pri" data-act="pdf" data-no="${esc(v.no)}">Download PDF</button><a href="${esc(waLink(v))}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:#25d366;color:#08331a;font-weight:600;text-decoration:none">Send on WhatsApp</a><button class="sec" data-act="copy" data-no="${esc(v.no)}">Copy bill text</button><button class="ghost" data-act="cancel" data-no="${esc(v.no)}">Cancel bill</button><button class="ghost" data-act="close">Close</button></div></div>`:""}
+  <div class="acts"><button class="pri" data-act="pdf" data-no="${esc(v.no)}">Download PDF</button><a href="${esc(waLink(v))}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:#25d366;color:#08331a;font-weight:600;text-decoration:none">Send on WhatsApp</a>${canShare?`<button class="sec" data-act="share" data-no="${esc(v.no)}">Share PDF</button>`:""}<button class="sec" data-act="copy" data-no="${esc(v.no)}">Copy bill text</button>${ok(v)?`<button class="ghost" data-act="cancel" data-no="${esc(v.no)}">Cancel bill</button>`:""}<button class="ghost" data-act="close">Close</button></div></div>`:""}
 
 /* ---------- products ---------- */
 let pDirty=false;
 function renderProducts(){const tb=$("ptb");if(tb.contains(document.activeElement)){pDirty=true;return}
  const P=S.products,stock=P.reduce((a,p)=>a+p.stock,0),cv=P.reduce((a,p)=>a+p.stock*p.cost,0),rv=P.reduce((a,p)=>a+p.stock*p.mrp,0);
  $("figs").innerHTML=`<div><b>${stock}</b><span>Pieces in stock</span></div><div><b class="money">${inr(cv)}</b><span>Stock value at buying price</span></div><div><b class="money">${inr(rv)}</b><span>Stock value at retail price</span></div><div><b class="money">${inr(rv-cv)}</b><span>Profit if all sold at retail</span></div>`;
- tb.innerHTML=P.map(p=>`<tr data-id="${esc(p.id)}"><td><input data-f="name" value="${esc(p.name)}" aria-label="Product name"></td><td><input class="num ${p.stock<=2?"lowst":""}" data-f="stock" value="${p.stock}" inputmode="numeric" aria-label="Stock"></td><td><input class="num" data-f="cost" value="${p.cost}" inputmode="numeric" aria-label="Buying price"></td><td><input class="num" data-f="low" value="${p.low}" inputmode="numeric" aria-label="Lowest price"></td><td><input class="num" data-f="mrp" value="${p.mrp}" inputmode="numeric" aria-label="Retail price"></td><td class="money">${inr(p.mrp-p.cost)} <small style="color:var(--mute)">(${p.cost?Math.round((p.mrp-p.cost)/p.cost*100):0}%)</small></td><td><button class="ghost" data-act="delp" aria-label="Delete product">Delete</button></td></tr>`).join("");
- $("seedP").hidden=!(S.mode==="db"&&S.pEmpty)}
+ tb.innerHTML=P.map(p=>`<tr data-id="${esc(p.id)}"><td><input data-f="name" value="${esc(p.name)}" aria-label="Product name"></td><td><input class="num ${p.stock<=2?"lowst":""}" data-f="stock" value="${p.stock}" inputmode="numeric" aria-label="Stock"></td><td><input class="num" data-f="cost" value="${p.cost}" inputmode="numeric" aria-label="Buying price"></td><td><input class="num" data-f="low" value="${p.low}" inputmode="numeric" aria-label="Lowest price"></td><td><input class="num" data-f="mrp" value="${p.mrp}" inputmode="numeric" aria-label="Retail price"></td><td class="money">${inr(p.mrp-p.cost)} <small style="color:var(--mute)">(${p.cost?Math.round((p.mrp-p.cost)/p.cost*100):0}%)</small></td><td><button class="ghost" data-act="delp" aria-label="Delete product">Delete</button></td></tr>`).join("");}
 
 /* ---------- shop ---------- */
 const SF={sName:"name",sAddr:"addr",sPhone:"phone",sEmail:"email",sWeb:"web",sInsta:"insta",sGstin:"gstin",sPrefix:"prefix",sInvest:"invest",sGstRate:"gstRate",sFoot:"foot"};
@@ -418,9 +433,9 @@ function route(){const v=(location.hash||"#bill").slice(1);const ok=["bill","bil
  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+ok));document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===ok));$("fab").style.visibility=ok==="bill"?"visible":"hidden"}
 addEventListener("hashchange",route);
 
-function renderAll(){S.products.sort((a,b)=>(a.order||0)-(b.order||0));renderStats();renderTiles();renderBill();renderBills();renderProducts();fillShop();setSync()}
+function renderAll(){S.products.sort((a,b)=>(a.order||0)-(b.order||0));renderStats();renderTiles();if($("paper").contains(document.activeElement)&&document.activeElement.tagName==="INPUT")$("pNo").textContent=nextNo();else renderBill();renderBills();renderProducts();fillShop();setSync()}
 function syncFields(){$("cName").value=S.cust;$("cPhone").value=S.phone;$("disc").value=S.disc;$("pay").value=S.pay}
-function snap(){}
+function snap(){try{localStorage.setItem(DRAFT,JSON.stringify({cart:S.cart,cust:S.cust,phone:S.phone,disc:S.disc,pay:S.pay}))}catch(e){}}
 
 /* ---------- events ---------- */
 $("pSearch").addEventListener("input",e=>{S.q=e.target.value;renderTiles()});
@@ -438,39 +453,40 @@ $("disc").addEventListener("input",e=>{S.disc=e.target.value;renderTot();snap()}
 $("saveBtn").onclick=saveBill;
 $("clearBtn").onclick=()=>{if(!S.cart.length)return;ask("Clear this bill? The items will be removed.",()=>{S.cart=[];S.cust="";S.phone="";S.disc="";syncFields();renderBill();renderTiles();snap()})};
 $("fabB").onclick=()=>$("paper").scrollIntoView({behavior:"smooth"});
+let saveSeen=false;const fabIO=new IntersectionObserver(es=>{saveSeen=es[0].isIntersecting;$("fab").classList.toggle("away",saveSeen)});fabIO.observe($("saveBtn"));
 $("bSearch").addEventListener("input",e=>{S.bq=e.target.value;renderBills()});
 $("bFilter").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.bf=b.dataset.f;document.querySelectorAll("#bFilter button").forEach(x=>x.classList.toggle("on",x===b));renderBills()});
 $("blist").addEventListener("click",e=>{const b=e.target.closest(".brow");if(!b)return;S.open=b.dataset.no;renderBills();$("bDetail").scrollIntoView({behavior:"smooth",block:"nearest"})});
 $("bDetail").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.act,no=b.dataset.no,v=S.invoices.find(x=>x.no===no);
  if(a==="close"){S.open=null;renderBills()}
- if(a==="pdf")downloadPdf(no,b);
+ if(a==="pdf")downloadPdf(no,b);if(a==="share")sharePdf(no);
  if(a==="copy"&&v){try{await navigator.clipboard.writeText(billText(v));b.textContent="Copied"}catch(err){alertIn("Copy is blocked here. Use WhatsApp instead.")}}
- if(a==="cancel"&&v)ask(`Cancel bill ${v.no}? The items go back into stock and the bill is deleted.`,async()=>{try{for(const l of v.items){const p=prod(l.id);if(p)await put("products/"+p.id,{...p,stock:p.stock+l.qty})}await del("invoices/"+v.no);S.open=null;renderAll()}catch(err){alertIn("Could not cancel. Please try again.")}})});
+ if(a==="cancel"&&v)ask(`Cancel bill ${v.no}? The items go back into stock. The bill stays in the sheet marked as cancelled.`,async()=>{try{await api("cancelBill",{no:v.no});renderAll()}catch(err){renderAll();alertIn(errText(err))}})});
 $("ptb").addEventListener("change",async e=>{const f=e.target.dataset.f;if(!f)return;const id=e.target.closest("tr").dataset.id,p=prod(id);if(!p)return;
- const val=f==="name"?e.target.value.trim()||p.name:Math.max(0,Math.round(num(e.target.value)));try{await put("products/"+id,{...p,[f]:val})}catch(err){alertIn("Could not save the change.")}renderStats();renderTiles()});
+ const val=f==="name"?e.target.value.trim()||p.name:Math.max(0,Math.round(num(e.target.value)));try{await api("saveProduct",{product:{...p,[f]:val}})}catch(err){alertIn(errText(err))}renderAll()});
 $("ptb").addEventListener("focusout",()=>setTimeout(()=>{if(pDirty&&!$("ptb").contains(document.activeElement)){pDirty=false;renderProducts()}},0));
-$("ptb").addEventListener("click",e=>{const b=e.target.closest("button[data-act=delp]");if(!b)return;const p=prod(b.closest("tr").dataset.id);ask(`Delete “${p.name}” from the product list? Old bills stay as they are.`,async()=>{await del("products/"+p.id);renderAll()})});
-$("addP").onclick=async()=>{if(S.mode==="wait")return;const id="p"+Date.now().toString(36);const order=Math.max(0,...S.products.map(p=>p.order||0))+1;await put("products/"+id,{id,name:"New product",stock:0,cost:0,low:0,mrp:0,order});renderAll();const r=$("ptb").querySelector(`tr[data-id="${id}"] input`);r&&(r.focus(),r.select())};
-$("seedP").onclick=async()=>{for(const p of DEF)await put("products/"+p.id,{...p});S.pEmpty=false;renderAll()};
+$("ptb").addEventListener("click",e=>{const b=e.target.closest("button[data-act=delp]");if(!b)return;const p=prod(b.closest("tr").dataset.id);ask(`Delete “${p.name}” from the product list? Old bills stay as they are.`,async()=>{try{await api("deleteProduct",{id:p.id})}catch(err){alertIn(errText(err))}renderAll()})});
+$("addP").onclick=async()=>{const id="p"+Date.now().toString(36);const order=Math.max(0,...S.products.map(p=>p.order||0))+1;try{await api("saveProduct",{product:{id,name:"New product",stock:0,cost:0,low:0,mrp:0,order}})}catch(err){return alertIn(errText(err))}renderAll();const r=$("ptb").querySelector(`tr[data-id="${id}"] input`);r&&(r.focus(),r.select())};
 $("shopForm").addEventListener("submit",async e=>{e.preventDefault();const s={...S.shop};for(const k in SF)s[SF[k]]=["invest","gstRate"].includes(SF[k])?num($(k).value):$(k).value.trim();s.gstOn=$("sGstOn").checked;if(!s.prefix)s.prefix="INV-";
- try{document.activeElement.blur();await put("settings/shop",s);$("sMsg").textContent="Shop details saved.";renderAll()}catch(err){$("sMsg").textContent="Could not save. Try again."}});
+ try{document.activeElement.blur();await api("saveShop",{shop:s});$("sMsg").textContent="Shop details saved.";renderAll()}catch(err){$("sMsg").textContent=errText(err)}});
 const backup=()=>JSON.stringify({products:S.products,invoices:S.invoices,shop:S.shop},null,1);
-$("backupBtn").onclick=async()=>{const d=await getDl();if(!d)return alertIn("Download is not possible in this view. Use “Copy backup”.");try{await d.save({filename:"bag-shop-backup-"+today()+".json",data:backup()})}catch(e){if(e&&e.code!=="declined")alertIn("Could not save the backup.")}};
+$("backupBtn").onclick=()=>saveFile("aris-lifestyle-backup-"+today()+".json",new Blob([backup()],{type:"application/json"}));
 $("copyBackup").onclick=async e=>{try{await navigator.clipboard.writeText(backup());e.target.textContent="Copied"}catch(err){alertIn("Copy is blocked here.")}};
 
+$("connForm").addEventListener("submit",async e=>{e.preventDefault();const u=$("cUrl").value.trim(),k=$("cKey").value.trim();
+ if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){$("cMsg").textContent="The link should start with https://script.google.com/";return}
+ CFG.url=u;CFG.key=k;$("cMsg").textContent="Checking…";
+ try{await api("all");try{localStorage.setItem("aris-api",u);localStorage.setItem("aris-key",k)}catch(err){}$("cKey").value="";$("cMsg").textContent="Connected. This device now saves to the Google Sheet.";renderAll()}
+ catch(err){$("cMsg").textContent=err.code==="wrong_key"?"The shop key is wrong.":"Could not reach the sheet. Check the link and that the Web app access is set to Anyone.";renderAll()}});
+$("disconnect").onclick=()=>ask("Disconnect this device? Bills stay safe in the Google Sheet.",()=>{try{localStorage.removeItem("aris-key");localStorage.removeItem(CACHE)}catch(e){}CFG.key="";S.mode="setup";S.products=[];S.invoices=[];renderAll()});
+
 /* ---------- start ---------- */
-function start(d){if(d&&d.cart){S.cart=d.cart;S.cust=d.cust||"";S.phone=d.phone||"";S.disc=d.disc||"";S.pay=d.pay||"Cash"}
- syncFields();route();loadLocal();renderAll();
- const h=window.claude?.hot;if(h)snap=()=>h.snapshot(()=>({cart:S.cart,cust:S.cust,phone:S.phone,disc:S.disc,pay:S.pay}));
- const to=setTimeout(()=>{if(S.mode==="wait"){S.mode="local";loadLocal();renderAll()}},12000);
- Promise.resolve(window.claude?.use?.("db")).then(x=>{if(!x){clearTimeout(to);if(S.mode==="wait"){S.mode="local";loadLocal();renderAll()}return}
-  db=x;clearTimeout(to);S.mode="db";S.products=[];S.invoices=[];S.shop={...DSHOP};renderAll();
-  const fail=()=>{$("sync").textContent="Connection problem"};
-  db.collection("products").onSnapshot(s=>{S.products=s.docs.map(d=>({...d.data(),id:d.id}));S.pEmpty=!s.docs.length&&!(s.metadata&&s.metadata.fromCache);renderAll()},fail);
-  db.collection("invoices").onSnapshot(s=>{S.invoices=s.docs.map(d=>d.data());renderAll()},fail);
-  db.doc("settings/shop").onSnapshot(s=>{S.shop={...DSHOP,...(s.exists?s.data():{})};renderAll()},fail);
- }).catch(()=>{clearTimeout(to);S.mode="local";loadLocal();renderAll()})}
-const hot=window.claude?.hot;hot&&hot.ready?hot.ready(start):start(hot?.data??{});
+{try{const d=JSON.parse(localStorage.getItem(DRAFT)||"null");if(d&&d.cart){S.cart=d.cart;S.cust=d.cust||"";S.phone=d.phone||"";S.disc=d.disc||"";S.pay=d.pay||"Cash"}}catch(e){}
+ $("cUrl").value=CFG.url;syncFields();route();
+ if(!CFG.url||!CFG.key){S.mode="setup";renderAll();if(!location.hash)location.hash="#shop"}
+ else{if(loadCache())S.mode="offline";renderAll();refresh()}
+ setInterval(()=>{if(!document.hidden&&CFG.key&&!busy)refresh()},30000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&CFG.key&&!busy)refresh()});}
 }
 </script>
 </body>
