@@ -52,7 +52,7 @@ nav a.on{background:var(--bg);color:var(--g2);opacity:1}
    <div><b id="stSales" class="money">₹0</b><span>Sales today</span></div>
    <div><b id="stBills">0</b><span>Bills today</span></div>
    <div><b id="stProfit" class="money">₹0</b><span>Profit today</span></div>
-   <div><b id="stBack" class="money">0%</b><span id="stBackL">Money back of ₹41,770 invested</span><div class="bar"><i id="stBar"></i></div></div>
+   <div><b id="stAll" class="money">₹0</b><span>Total sale, all time</span><div class="bar"><i id="stBar"></i></div><span id="stBackL" style="display:block;margin-top:4px">0% of ₹41,770 invested is back</span></div>
   </div>
   <nav id="nav">
    <a href="#bill" data-v="bill">New bill</a>
@@ -175,6 +175,8 @@ main{padding:20px 0 110px}
 .day{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:14px}
 .day .bar{height:10px;background:var(--soft);border-radius:9px;overflow:hidden}.day .bar i{display:block;height:100%;background:var(--coral);border-radius:9px}
 .day b{font-variant-numeric:tabular-nums}
+.overall{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;background:var(--soft);border-radius:14px;padding:12px 16px;margin-top:10px;font-size:14px;color:var(--mute)}
+.overall b{color:var(--g2);font:700 22px Fraunces,Georgia,serif}.overall[hidden]{display:none}
 .detail{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:12px}
 .detail table{width:100%;border-collapse:collapse;font-size:15px}
 .detail td,.detail th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
@@ -195,6 +197,7 @@ main{padding:20px 0 110px}
  </div>
  <div class="range" id="bRange" hidden><div><label for="bFrom">From</label><input type="date" id="bFrom"></div><div><label for="bTo">To</label><input type="date" id="bTo"></div></div>
  <div class="sumcard" id="bSum"></div>
+ <div class="overall" id="bAll"></div>
  <div id="bDays"></div>
  <input id="bSearch" placeholder="Search by name, mobile or bill no." aria-label="Search bills" style="margin-top:16px">
  <div id="bDetail"></div>
@@ -337,7 +340,7 @@ function renderStats(){const t=today();const tb=live().filter(v=>v.date===t);
  $("stSales").textContent=inr(tb.reduce((a,v)=>a+v.total,0));$("stBills").textContent=tb.length;
  $("stProfit").textContent=inr(tb.reduce((a,v)=>a+(v.profit||0),0));
  const all=live().reduce((a,v)=>a+(v.taxable??v.total),0),inv=num(S.shop.invest)||1,pc=Math.min(100,all/inv*100);
- $("stBack").textContent=Math.floor(pc)+"%";$("stBackL").textContent=inr(all)+" back of "+inr(num(S.shop.invest))+" invested";$("stBar").style.width=pc+"%";
+ $("stAll").textContent=inr(live().reduce((a,v)=>a+v.total,0));$("stBackL").textContent=Math.floor(pc)+"% of "+inr(num(S.shop.invest))+" invested is back";$("stBar").style.width=pc+"%";
  const nm=S.shop.name||"ari’s Lifestyle";$("shopTitle").textContent=nm;document.title=nm+" billing"}
 
 /* ---------- picker ---------- */
@@ -469,6 +472,8 @@ function renderBills(){const q=S.bq.trim().toLowerCase();const ok=v=>v.status!==
  const L=list.filter(ok),sum=L.reduce((a,v)=>a+v.total,0),pr=L.reduce((a,v)=>a+(v.profit||0),0),items=L.reduce((a,v)=>a+v.items.reduce((x,l)=>x+l.qty,0),0);
  const[ra,rb]=range();const lbl=S.bf==="all"?"All time":ra===rb?dayName(ra):dayName(ra)+" to "+dayName(rb);
  const pay={};L.forEach(v=>{pay[v.pay]=(pay[v.pay]||0)+v.total});
+ const A=S.invoices.filter(ok),aT=A.reduce((a,v)=>a+v.total,0),aP=A.reduce((a,v)=>a+(v.profit||0),0),aPc=A.reduce((a,v)=>a+v.items.reduce((x,l)=>x+l.qty,0),0);
+ $("bAll").hidden=S.bf==="all";$("bAll").innerHTML=`<span>Overall total, all time</span><b class="money">${inr(aT)}</b><span>${A.length} bills · ${aPc} pieces · profit ${inr(aP)}</span>`;
  $("bSum").innerHTML=`<div class="big"><span>Total sale · ${esc(lbl)}</span><b class="money">${inr(sum)}</b></div><div><span>Bills</span><b>${L.length}</b></div><div><span>Pieces</span><b>${items}</b></div><div><span>Profit</span><b class="money">${inr(pr)}</b></div>${Object.keys(pay).length?`<div class="pays">${Object.entries(pay).map(([k,a])=>`<i>${esc(k)} ${inr(a)}</i>`).join("")}</div>`:""}`;
  const by={};L.forEach(v=>{by[v.date]=(by[v.date]||0)+v.total});const ds=Object.keys(by).sort().reverse(),mx=Math.max(1,...Object.values(by));
  $("bDays").innerHTML=ds.length>1?`<div class="days">${ds.map(d=>`<div class="day"><span>${esc(dayName(d))}</span><div class="bar"><i style="width:${by[d]/mx*100}%"></i></div><b class="money">${inr(by[d])}</b></div>`).join("")}</div>`:"";
