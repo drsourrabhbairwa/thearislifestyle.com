@@ -56,7 +56,7 @@ nav a.on{background:var(--bg);color:var(--g2);opacity:1}
   </div>
   <nav id="nav">
    <a href="#bill" data-v="bill">New bill</a>
-   <a href="#bills" data-v="bills">Saved bills</a>
+   <a href="#bills" data-v="bills">Sales &amp; bills</a>
    <a href="#stock" data-v="stock">Products &amp; stock</a>
    <a href="#shop" data-v="shop">Shop details</a>
   </nav>
@@ -164,8 +164,17 @@ main{padding:20px 0 110px}
 .brow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;font-weight:400;min-height:auto}
 .brow b{font-weight:600}.brow .m{font:700 18px Fraunces,Georgia,serif;text-align:right}
 .brow small{color:var(--mute);font-size:13px}
-.sumrow{display:flex;gap:20px;flex-wrap:wrap;color:var(--mute);font-size:14px}
-.sumrow b{color:var(--ink)}
+.range{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}.range[hidden]{display:none}.range label{font-size:13px;color:var(--mute);display:block}
+.sumcard{background:var(--g);color:#fff;border-radius:18px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.sumcard .big b{font:700 clamp(34px,7vw,48px)/1 Fraunces,Georgia,serif;display:block;margin-top:6px}
+.sumcard span{font-size:13px;color:var(--lime)}.sumcard b{font:700 22px Fraunces,Georgia,serif;display:block}
+.sumcard .pays{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid rgba(242,218,205,.25);padding-top:12px}
+.sumcard .pays i{font-style:normal;background:rgba(242,218,205,.16);border-radius:99px;padding:5px 12px;font-size:14px}
+@media(max-width:600px){.sumcard{grid-template-columns:repeat(3,minmax(0,1fr))}.sumcard .big{grid-column:1/-1}}
+.days{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:12px}
+.day{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.day .bar{height:10px;background:var(--soft);border-radius:9px;overflow:hidden}.day .bar i{display:block;height:100%;background:var(--coral);border-radius:9px}
+.day b{font-variant-numeric:tabular-nums}
 .detail{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:12px}
 .detail table{width:100%;border-collapse:collapse;font-size:15px}
 .detail td,.detail th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
@@ -180,12 +189,14 @@ main{padding:20px 0 110px}
 .dlg .acts{margin-top:0}
 </style>
 <section class="view" id="v-bills">
- <div class="ph"><h2>Saved bills</h2><small id="bCount"></small></div>
- <input id="bSearch" placeholder="Search by name, mobile or bill no." aria-label="Search bills">
+ <div class="ph"><h2>Sales &amp; saved bills</h2><small id="bCount"></small></div>
  <div class="filters" id="bFilter">
-  <button data-f="today" class="on">Today</button><button data-f="week">Last 7 days</button><button data-f="month">This month</button><button data-f="all">All</button>
+  <button data-f="today" class="on">Today</button><button data-f="yday">Yesterday</button><button data-f="d3">Last 3 days</button><button data-f="week">Last 7 days</button><button data-f="month">This month</button><button data-f="all">All</button><button data-f="custom">Pick dates</button>
  </div>
- <div class="sumrow" id="bSum"></div>
+ <div class="range" id="bRange" hidden><div><label for="bFrom">From</label><input type="date" id="bFrom"></div><div><label for="bTo">To</label><input type="date" id="bTo"></div></div>
+ <div class="sumcard" id="bSum"></div>
+ <div id="bDays"></div>
+ <input id="bSearch" placeholder="Search by name, mobile or bill no." aria-label="Search bills" style="margin-top:16px">
  <div id="bDetail"></div>
  <div class="blist" id="blist" style="margin-top:12px"></div>
 </section>
@@ -448,11 +459,19 @@ async function shareImg(no,btn){const v=S.invoices.find(x=>x.no===no);if(!v)retu
 const prevDone={};async function showPreview(v){const el=$("prev");if(!el)return;const k=v.no+v.status;if(prevDone.k===k&&el.firstChild)return;prevDone.k=k;
  const bl=await blobFor(v);if($("prev")!==el)return;el.innerHTML="";const im=new Image();im.src=URL.createObjectURL(bl);im.alt="Bill image for "+v.no;el.appendChild(im)}
 /* ---------- bills list ---------- */
-function inRange(v){const t=new Date();if(S.bf==="today")return v.date===today();if(S.bf==="week")return v.ts>=t.getTime()-7*864e5;if(S.bf==="month"){return v.date.slice(0,7)===today().slice(0,7)}return true}
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return dstr(d)};
+function range(){const t=today();switch(S.bf){case"today":return[t,t];case"yday":return[ago(1),ago(1)];case"d3":return[ago(2),t];case"week":return[ago(6),t];case"month":return[t.slice(0,8)+"01",t];
+ case"custom":{let a=$("bFrom").value||t,b=$("bTo").value||t;if(a>b)[a,b]=[b,a];return[a,b]}default:return["0000-00-00","9999-99-99"]}}
+function inRange(v){const[a,b]=range();return v.date>=a&&v.date<=b}
+const dayName=d=>{const t=today();if(d===t)return"Today";if(d===ago(1))return"Yesterday";return new Date(d+"T00:00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})};
 function renderBills(){const q=S.bq.trim().toLowerCase();const ok=v=>v.status!=="Cancelled";const list=S.invoices.filter(inRange).filter(v=>!q||[v.no,v.cust,v.phone].join(" ").toLowerCase().includes(q)).sort((a,b)=>b.ts-a.ts);
  $("bCount").textContent=S.invoices.length+" bills in total";
  const L=list.filter(ok),sum=L.reduce((a,v)=>a+v.total,0),pr=L.reduce((a,v)=>a+(v.profit||0),0),items=L.reduce((a,v)=>a+v.items.reduce((x,l)=>x+l.qty,0),0);
- $("bSum").innerHTML=`<span>Bills <b>${L.length}</b></span><span>Pieces sold <b>${items}</b></span><span>Sales <b class="money">${inr(sum)}</b></span><span>Profit <b class="money">${inr(pr)}</b></span>`;
+ const[ra,rb]=range();const lbl=S.bf==="all"?"All time":ra===rb?dayName(ra):dayName(ra)+" to "+dayName(rb);
+ const pay={};L.forEach(v=>{pay[v.pay]=(pay[v.pay]||0)+v.total});
+ $("bSum").innerHTML=`<div class="big"><span>Total sale · ${esc(lbl)}</span><b class="money">${inr(sum)}</b></div><div><span>Bills</span><b>${L.length}</b></div><div><span>Pieces</span><b>${items}</b></div><div><span>Profit</span><b class="money">${inr(pr)}</b></div>${Object.keys(pay).length?`<div class="pays">${Object.entries(pay).map(([k,a])=>`<i>${esc(k)} ${inr(a)}</i>`).join("")}</div>`:""}`;
+ const by={};L.forEach(v=>{by[v.date]=(by[v.date]||0)+v.total});const ds=Object.keys(by).sort().reverse(),mx=Math.max(1,...Object.values(by));
+ $("bDays").innerHTML=ds.length>1?`<div class="days">${ds.map(d=>`<div class="day"><span>${esc(dayName(d))}</span><div class="bar"><i style="width:${by[d]/mx*100}%"></i></div><b class="money">${inr(by[d])}</b></div>`).join("")}</div>`:"";
  $("blist").innerHTML=list.map(v=>`<button class="brow" data-no="${esc(v.no)}" ${ok(v)?"":'style="opacity:.55"'}><b>${esc(v.cust||"Walk-in customer")}${ok(v)?"":" · Cancelled"}</b><span class="m money" ${ok(v)?"":'style="text-decoration:line-through"'}>${inr(v.total)}</span><small>${esc(v.no)} · ${nice(v.ts)}</small><small class="r">${esc(v.pay)} · ${v.items.reduce((x,l)=>x+l.qty,0)} pcs</small></button>`).join("")||`<div class="empty">No bills here yet.</div>`;
  const v=S.invoices.find(x=>x.no===S.open);
  $("bDetail").innerHTML=v?`<div class="detail"><div class="ph"><h2>${esc(v.no)}${ok(v)?"":" · Cancelled"}</h2><small>${nice(v.ts)}</small></div>
@@ -506,7 +525,8 @@ $("clearBtn").onclick=()=>{if(!S.cart.length)return;ask("Clear this bill? The it
 $("fabB").onclick=()=>$("paper").scrollIntoView({behavior:"smooth"});
 let saveSeen=false;const fabIO=new IntersectionObserver(es=>{saveSeen=es[0].isIntersecting;$("fab").classList.toggle("away",saveSeen)});fabIO.observe($("saveBtn"));
 $("bSearch").addEventListener("input",e=>{S.bq=e.target.value;renderBills()});
-$("bFilter").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.bf=b.dataset.f;document.querySelectorAll("#bFilter button").forEach(x=>x.classList.toggle("on",x===b));renderBills()});
+$("bFilter").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.bf=b.dataset.f;document.querySelectorAll("#bFilter button").forEach(x=>x.classList.toggle("on",x===b));$("bRange").hidden=S.bf!=="custom";if(S.bf==="custom"&&!$("bFrom").value){$("bFrom").value=ago(2);$("bTo").value=today()}renderBills()});
+["bFrom","bTo"].forEach(i=>$(i).addEventListener("change",renderBills));
 $("blist").addEventListener("click",e=>{const b=e.target.closest(".brow");if(!b)return;S.open=b.dataset.no;renderBills();$("bDetail").scrollIntoView({behavior:"smooth",block:"nearest"})});
 $("bDetail").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.act,no=b.dataset.no,v=S.invoices.find(x=>x.no===no);
  if(a==="close"){S.open=null;renderBills()}
